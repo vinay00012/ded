@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>3D Futuristic Portfolio</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Poppins',sans-serif;color:white;overflow-x:hidden;background:#000;transition:background 0.5s,color 0.5s;}
+    body.light{background:#f5f5f5;color:#222;}
+    nav{position:fixed;top:0;width:100%;padding:15px 40px;display:flex;justify-content:space-between;align-items:center;
+        background:rgba(0,0,0,0.3);backdrop-filter:blur(8px);z-index:10;}
+    nav h1{font-size:1.2em;background:linear-gradient(90deg,#6a11cb,#2575fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    nav ul{list-style:none;display:flex;gap:30px;}
+    nav ul li a{text-decoration:none;color:inherit;font-weight:600;}
+    nav ul li a:hover{color:#2575fc;}
+    .toggle-btn{border:none;border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:1.2em;background:rgba(255,255,255,0.1);}
+    header{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;z-index:1;}
+    header h2{font-size:3em;margin-bottom:20px;}
+    header p{font-size:1.2em;}
+    section{padding:80px 10%;min-height:100vh;z-index:1;position:relative;}
+    section h2{text-align:center;font-size:2.5em;margin-bottom:40px;}
+    .about p{max-width:800px;margin:auto;line-height:1.8em;font-size:1.1em;text-align:center;}
+    .projects .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:30px;}
+    .card{background:rgba(255,255,255,0.05);padding:20px;border-radius:15px;text-align:center;backdrop-filter:blur(12px);transition:0.3s;}
+    .card:hover{transform:translateY(-8px);}
+    .contact form{max-width:500px;margin:auto;display:flex;flex-direction:column;gap:15px;}
+    .contact input,.contact textarea{padding:15px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:inherit;font-size:1em;}
+    .contact button{padding:15px;border:none;border-radius:10px;background:linear-gradient(90deg,#6a11cb,#2575fc);color:white;cursor:pointer;font-weight:600;}
+    footer{text-align:center;padding:25px;background:rgba(0,0,0,0.3);z-index:1;position:relative;}
+    /* reveal animation */
+    .reveal{opacity:0;transform:translateY(50px);transition:1s;}
+    .reveal.active{opacity:1;transform:translateY(0);}
+    /* canvas full screen */
+    #bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;}
+  </style>
+</head>
+<body>
+  <nav>
+    <h1>🌌 3D Portfolio</h1>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="toggle-btn" onclick="toggleTheme()">🌙</button>
+  </nav>
+
+  <canvas id="bg"></canvas>
+
+  <header>
+    <h2>Hello, I’m <span style="color:#6a11cb">AI Web Creator</span></h2>
+    <p>I craft websites with 🚀 3D graphics & futuristic design</p>
+  </header>
+
+  <section id="about" class="about reveal">
+    <h2>About Me</h2>
+    <p>
+      Unlike typical static pages, I combine <b>3D graphics</b>, <b>real-time animations</b>,
+      and clean design to create immersive experiences.
+      Imagine the web not as flat screens, but as an infinite digital universe.
+    </p>
+  </section>
+
+  <section id="projects" class="projects reveal">
+    <h2>Projects</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>🌍 Orbital Planet</h3>
+        <p>A fully interactive 3D planet with lighting & stars.</p>
+      </div>
+      <div class="card">
+        <h3>✨ Galaxy Explorer</h3>
+        <p>A space navigation app with millions of simulated stars.</p>
+      </div>
+      <div class="card">
+        <h3>🖥️ Futuristic Dashboard</h3>
+        <p>Data visualization with glowing neon graphs & transitions.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact reveal">
+    <h2>Contact</h2>
+    <form onsubmit="sendMessage(event)">
+      <input type="text" id="name" placeholder="Your Name" required/>
+      <input type="email" id="email" placeholder="Email Address" required/>
+      <textarea id="msg" rows="5" placeholder="Your Message..." required></textarea>
+      <button type="submit">Send Message</button>
+    </form>
+    <p id="formResponse" style="text-align:center;margin-top:20px;"></p>
+  </section>
+
+  <footer>
+    <p>© 2025 | 3D Futuristic Portfolio | Made with ❤️ + Three.js</p>
+  </footer>
+
+  <!-- Three.js -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+    // ========== THEME TOGGLE ==========
+    function toggleTheme(){
+      document.body.classList.toggle('light');
+      document.querySelector('.toggle-btn').textContent =
+        document.body.classList.contains('light') ? "🌙" : "☀️";
+    }
+
+    // ========== THREE.JS SCENE ==========
+    const canvas=document.getElementById("bg");
+    const scene=new THREE.Scene();
+
+    const camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+    const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+    renderer.setSize(window.innerWidth,window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+
+    // Light
+    const pointLight=new THREE.PointLight(0xffffff,1);
+    pointLight.position.set(10,10,10);
+    scene.add(pointLight);
+    scene.add(new THREE.AmbientLight(0x404040));
+
+    // Geometry: a planet
+    const texture=new THREE.TextureLoader().load("https://threejs.org/examples/textures/land_ocean_ice_cloud_2048.jpg");
+    const normalMap=new THREE.TextureLoader().load("https://threejs.org/examples/textures/earth_normalmap_2048.jpg");
+    const geometry=new THREE.SphereGeometry(5,64,64);
+    const material=new THREE.MeshStandardMaterial({map:texture,normalMap:normalMap});
+    const earth=new THREE.Mesh(geometry,material);
+    scene.add(earth);
+
+    // Stars
+    function addStar(){
+      const geo=new THREE.SphereGeometry(0.1,24,24);
+      const mat=new THREE.MeshBasicMaterial({color:0xffffff});
+      const star=new THREE.Mesh(geo,mat);
+      const [x,y,z]=Array(3).fill().map(()=>THREE.MathUtils.randFloatSpread(200));
+      star.position.set(x,y,z);
+      scene.add(star);
+    }
+    Array(500).fill().forEach(addStar);
+
+    // Camera position
+    camera.position.z=15;
+
+    // Controls
+    const controls=new THREE.OrbitControls(camera,renderer.domElement);
+
+    // Animation loop
+    function animate(){
+      requestAnimationFrame(animate);
+      earth.rotation.y+=0.002;
+      controls.update();
+      renderer.render(scene,camera);
+    }
+    animate();
+
+    // Resize
+    window.addEventListener('resize',()=>{
+      camera.aspect=window.innerWidth/window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth,window.innerHeight);
+    });
+
+    // ========== REVEAL ON SCROLL ==========
+    window.addEventListener('scroll',()=>{
+      document.querySelectorAll('.reveal').forEach(el=>{
+        const top=el.getBoundingClientRect().top;
+        if(top < window.innerHeight-100){
+          el.classList.add('active');
+        }
+      });
+    });
+
+    // ========== FORM ==========
+    function sendMessage(e){
+      e.preventDefault();
+      const name=document.getElementById("name").value;
+      document.getElementById("formResponse").textContent=`🚀 Thanks ${name}, I’ll get back to you soon!`;
+      e.target.reset();
+    }
+  </script>
+</body>
+</html>
